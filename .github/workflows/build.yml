@@ -1,0 +1,20 @@
+name: Compilar VST3 v3 (Windows)
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -A x64
+      - run: cmake --build build --config Release --parallel 2>&1 | tee registro.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: registro-de-errores-v3
+          path: registro.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GospelDrumsJJ-v3-VST3-Windows
+          path: build/GospelDrumsJJ_artefacts/Release/VST3/
+          if-no-files-found: error
